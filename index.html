@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INGEVIAL · Control de Despacho</title>
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232e1081'/%3E%3Cpath d='M16 7l9 5v10l-9 5-9-5V12z' fill='%23c0b8e4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ SPRITE DE ICONOS (offline, sin CDN) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h3M15 13h3M6 17c.5-1.5 1.8-2 3-2s2.5.5 3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.8C3.8 8.6 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M18 2v4h-4M6 22v-4h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 17v-4h1.3a1.2 1.2 0 0 1 0 2.4H8.5M13 17v-4h1a2 2 0 0 1 0 4z" stroke-width="1.5"/></symbol>
+  <symbol id="i-word" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 12l1.2 5 1.3-4 1.3 4 1.2-5"/></symbol>
+  <symbol id="i-csv" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 13h8M8 17h8M11 11v8"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/></symbol>
+</svg>
+
+<!-- ============ LOGIN ============ -->
+<main id="login" class="login">
+  <div class="login-wrap">
+    <div class="login-kicker"><span class="dot dot-p"></span> INGEVIAL · SISTEMA INTEGRADO DE BÁSCULAS</div>
+    <form class="login-card" id="loginForm" novalidate>
+      <div class="login-logo"><img src="assets/logo-ingevial.png" alt="INGEVIAL S.R.L."></div>
+      <h1>CONTROL DE DESPACHO</h1>
+      <p class="login-sub">Acceso al Sistema Operativo de Planta</p>
+
+      <div class="field">
+        <div class="field-head"><label for="lgUser">Usuario</label><span class="field-hint">Terminal activa</span></div>
+        <div class="input-ic"><svg class="ic"><use href="#i-idcard"/></svg><input id="lgUser" name="usuario" type="text" placeholder="ej. operador_04" autocomplete="username" autofocus></div>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="lgPass">Contraseña</label></div>
+        <div class="input-ic"><svg class="ic"><use href="#i-lock"/></svg><input id="lgPass" name="password" type="password" placeholder="••••••••••••" autocomplete="current-password">
+          <button type="button" class="eye" id="togglePass" aria-label="Mostrar contraseña"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+      </div>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+
+      <button class="btn-primary btn-lg" type="submit" id="loginBtn"><span>INGRESAR AL SISTEMA</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+
+      <!-- <div class="perm-box">
+        <div class="perm-ic"><svg class="ic"><use href="#i-shield"/></svg></div>
+        <div><small>PROTOCOLO DE PERMISOS</small><strong>Acceso nivel: Operador de Despacho</strong></div>
+        <span class="tag-lvl">LVL-02</span>
+      </div> -->
+      <div class="plant-status"><span class="dot dot-ok"></span> Planta INGEVIAL: En línea</div>
+    </form>
+    <div class="login-ver">INGEVIAL OS v1.2 · Elvis GNF-2026</div>
+  </div>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <button class="icon-btn only-mobile" id="btnMenu" aria-label="Menú"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <div class="brand">
+      <img src="assets/logo-ingevial.png" alt="INGEVIAL">
+      <span class="brand-sub">PLANTA CENTRAL DE MEZCLAS</span>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <button data-nav="despacho" class="tab">Nuevo Despacho</button>
+      <button data-nav="ruta" class="tab">En Ruta <span class="badge" data-count="transit">0 Activas</span></button>
+      <button data-nav="reportes" class="tab">Reportes</button>      <button data-nav="obras" class="tab">Obras y destinos</button>
+    </nav>
+    <div class="status-pill"><span class="dot dot-ok"></span> PLANTA OPERATIVA / DESPACHANDO</div>
+    <div class="user">
+      <div class="avatar" id="userAvatar">JT</div>
+      <div class="user-txt"><strong id="userName">Jimena Torres</strong><small id="userRole">Operador Báscula</small></div>
+    </div>
+    <button class="btn-ghost" id="btnLogout"><svg class="ic"><use href="#i-logout"/></svg><span>CERRAR SESIÓN</span></button>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-title">OPERACIONES DE PATIO</div>
+      <button class="side-item" data-nav="despacho"><svg class="ic"><use href="#i-truck"/></svg><span>Despacho Activo</span></button>
+      <button class="side-item" data-nav="ruta"><svg class="ic"><use href="#i-route"/></svg><span>Flota en Tránsito</span><em class="side-badge" data-count="transit-n">0</em></button>
+      <button class="side-item" data-nav="reportes"><svg class="ic"><use href="#i-bars"/></svg><span>Bitácora &amp; Reportes</span></button><button class="side-item" data-nav="obras"><svg class="ic"><use href="#i-route"/></svg><span>Obras y destinos</span></button>
+    </aside>
+
+    <main class="content">
+
+      <!-- ===== VISTA 1: NUEVO DESPACHO ===== -->
+      <section class="view" data-view="despacho">
+        <div class="card head-card">
+          <div>
+            <div class="kicker"><svg class="ic"><use href="#i-file"/></svg> TERMINAL BÁSCULA #01 · PISTA A</div>
+            <h2 class="h-title">Nuevo Registro de Despacho</h2>
+          </div>
+          <div class="ticket-box"><svg class="ic"><use href="#i-ticket"/></svg><div><small>Correlativo Oficial</small><strong id="ticketNo">TICKET #TK-0000</strong></div></div>
+        </div>
+
+        <div class="mix-grid" role="radiogroup" aria-label="Tipo de mezcla">
+          <button type="button" class="mix active" data-mix="caliente" role="radio" aria-checked="true">
+            <div class="mix-top"><div class="mix-ic"><svg class="ic"><use href="#i-flame"/></svg></div>
+              <div><h3>Asfalto Caliente <span class="chip-active">ACTIVO</span></h3><p>Mezcla Asfáltica en Caliente</p></div></div>
+            <div class="mix-foot"><span>RANGO NORMATIVO</span><b class="pill-p">145°C - 165°C Óptimo</b></div>
+          </button>
+          <button type="button" class="mix" data-mix="frio" role="radio" aria-checked="false">
+            <div class="mix-top"><div class="mix-ic"><svg class="ic"><use href="#i-snow"/></svg></div>
+              <div><h3>Asfalto Frío <span class="chip-active">ACTIVO</span></h3><p>Mezcla con emulsión polimerizada y bacheo</p></div></div>
+            <div class="mix-foot"><span>CONDICIÓN</span><b class="pill-p">Temp. Ambiente (18°C - 28°C)</b></div>
+          </button>
+        </div>
+
+        <form class="card form-card" id="dispatchForm" novalidate autocomplete="off">
+          <div class="form-head">
+            <div class="fh-l"><div class="fh-ic"><svg class="ic"><use href="#i-file"/></svg></div><h3>Datos de Embarque y Pesaje</h3></div>
+            <span class="pill-ok">VERIFICACIÓN BÁSCULA CERO</span>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="fChofer" class="lbl">Nombre del chofer</label>
+              <div class="input-ic"><svg class="ic"><use href="#i-idcard"/></svg><input id="fChofer" list="dlChoferes" placeholder="Nombre completo del chofer" required></div>
+              <datalist id="dlChoferes"></datalist>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="fPlaca" class="lbl">Placa del volquete</label><span class="tag-tara" id="taraTag" hidden><svg class="ic"><use href="#i-check"/></svg> TARA VIGENTE</span></div>
+              <div class="input-ic"><svg class="ic"><use href="#i-truck"/></svg><input id="fPlaca" class="mono up" list="dlPlacas" placeholder="ABC-123" maxlength="10" required></div>
+              <datalist id="dlPlacas"></datalist>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="fCant" class="lbl">Cantidad de mezcla (m³)</label><span class="net-info" id="netInfo">0.00 m³ netos <i>(capacidad máx: 12 m³)</i></span></div>
+              <div class="input-ic"><svg class="ic"><use href="#i-hourglass"/></svg><input id="fCant" class="mono big" type="number" inputmode="decimal" min="0" max="12" step="0.5" placeholder="0" required><span class="unit">m³</span></div>
+            </div>
+            <div class="field">
+              <label class="lbl">Temperatura tolva (°C)</label>
+              <div class="temp-panel" id="tempPanel">
+                <svg class="ic tp-ic"><use href="#i-thermo"/></svg>
+                <div class="tp-main"><div class="tp-val"><b id="tempVal">158</b><span id="tempUnit">°C</span></div><small id="tempState">ÓPTIMA DE DESCARGA</small></div>
+                <div class="tp-side"><small>TOLERANCIA ±4°C</small><span class="chip-ok">Calibrado OK</span></div>
+              </div>
+              <div class="tp-foot"><span id="tempRange">Rango admisible para carga: 140°C - 170°C</span><button type="button" class="link" id="btnReread">Re-leer Sensor</button></div>
+            </div>
+
+            <div class="field">
+              <label for="fObra" class="lbl">Obra de destino / Frente de pavimentación</label>
+              <div class="obra-combo-wrap">
+                <div class="input-ic obra-combo">
+                  <svg class="ic"><use href="#i-pin"/></svg>
+                  <input id="fObra" type="text" required autocomplete="off" placeholder="Escribe para buscar o abre la lista…" aria-autocomplete="list" aria-controls="obraOptions" aria-expanded="false">
+                  <button type="button" id="btnObraDropdown" class="combo-arrow" aria-label="Mostrar obras disponibles"><svg class="ic"><use href="#i-chevron"/></svg></button>
+                </div>
+                <div id="obraOptions" class="obra-options" role="listbox" hidden></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="fHora" class="lbl">Hora de salida registrada</label><span class="field-hint">Marca de tiempo oficial</span></div>
+              <div class="hora-row">
+                <div class="input-ic"><svg class="ic"><use href="#i-clock"/></svg><input id="fHora" type="time" class="mono" required></div>
+                <button type="button" class="btn-soft" id="btnNow"><svg class="ic"><use href="#i-refresh"/></svg> HORA ACTUAL</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row" id="lonaRow">
+            <input type="checkbox" id="fLona"><span class="cb"></span><span class="cb-txt">Lona térmica colocada y ajustada</span><span class="cb-note">Capacidad Máx: ≤ 12 m³ (cubos)</span>
+          </label>
+
+          <button type="submit" class="btn-primary btn-xl" id="btnRegister"><svg class="ic"><use href="#i-truck"/></svg><span>REGISTRAR SALIDA DE VOLQUETE</span><svg class="ic"><use href="#i-check"/></svg></button>
+          <p class="form-foot">Capacidad Certificada: 12 m³ &nbsp;·&nbsp; Volumen en Tolva: <b id="footVol">0 m³</b> &nbsp;·&nbsp; Tolerancia Volumétrica: ±0.2%</p>
+        </form>
+
+        <div class="card last-bar">
+          <div class="lb-l"><svg class="ic"><use href="#i-history"/></svg><b>ÚLTIMO DESPACHO<br>COMPLETADO:</b></div>
+          <div class="lb-m" id="lastInfo">—</div>
+          <div class="lb-r"><span id="lastMeta">Capacidad Tolva: 12 m³ | Meta Diaria: 0 m³ | Despachado Hoy: 0 m³</span><div class="progress"><i id="lastProg" style="width:0%"></i></div></div>
+        </div>
+      </section>
+
+      <!-- ===== VISTA 2: EN RUTA ===== -->
+      <section class="view" data-view="ruta" hidden>
+        <div class="card hero">
+          <div class="hero-l">
+            <div class="kicker dotk"><span class="dot dot-p"></span> TELEMETRÍA DE FLOTA EN TIEMPO REAL</div>
+            <h2 class="h-title upper">TOTAL DE VOLQUETAS EN CAMINO A OBRA</h2>
+            <div class="hero-num"><b id="heroN">0</b><span>VOLQUETAS ACTIVAS</span></div>
+          </div>
+          <div class="hero-r">
+            <div class="vol-box">
+              <div><small>VOLUMEN EN TRÁNSITO</small><strong id="heroVol">0 m³</strong><em id="heroSplit"></em></div>
+              <div class="vol-ic"><svg class="ic"><use href="#i-truck"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card toolbar">
+          <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="qRuta" type="search" placeholder="Buscar por placa, chofer o frente de obra…"></div>
+          <div class="filters"><span>FILTRAR MEZCLA:</span>
+            <button class="chip-f active" data-filtro="todas">TODAS (<b data-f="todas">0</b>)</button>
+            <button class="chip-f" data-filtro="caliente">CALIENTE (<b data-f="caliente">0</b>)</button>
+            <button class="chip-f" data-filtro="frio">FRÍO (<b data-f="frio">0</b>)</button>
+          </div>
+        </div>
+
+        <div id="fleetList" class="fleet"></div>
+      </section>
+
+
+
+      <!-- ===== VISTA 4: OBRAS Y DESTINOS ===== -->
+      <section class="view" data-view="obras" hidden>
+        <div class="card head-card">
+          <div>
+            <div class="kicker">GESTIÓN DE DESTINOS</div>
+            <h2 class="h-title">Obras y ubicaciones</h2>
+            <p class="muted" style="margin-top:6px">Registra cada frente de trabajo y marca su posición en el mapa.</p>
+          </div>
+          <button class="btn-primary btn-map-action" id="btnNuevaObra" type="button">+ NUEVA OBRA</button>
+        </div>
+        <div class="obra-layout">
+          <div class="card obra-form-card">
+            <div class="form-head"><div class="fh-l"><h3 id="obraFormTitle">Registrar destino</h3></div><span class="pill-ok">UBICACIÓN GPS</span></div>
+            <form id="obraForm" novalidate>
+              <input type="hidden" id="obraId">
+              <div class="field"><label for="obraNombre">Nombre de la obra *</label><div class="input-ic"><input id="obraNombre" required maxlength="180" placeholder="Ej. Pavimentación avenida principal"></div></div>
+              <div class="field"><label for="obraDireccion">Dirección / referencia de acceso</label><div class="input-ic"><input id="obraDireccion" maxlength="220" placeholder="Se completa automáticamente al marcar el mapa" readonly></div></div>
+              <div class="grid2">
+                <div class="field"><label for="obraLocalidad">Localidad (automático)</label><div class="input-ic"><input id="obraLocalidad" maxlength="100" placeholder="Se completa al marcar el mapa" readonly></div></div>
+                <div class="field"><label for="obraMunicipio">Municipio (automático)</label><div class="input-ic"><input id="obraMunicipio" maxlength="100" placeholder="Se completa al marcar el mapa" readonly></div></div>
+              </div>
+              <div class="field"><label for="obraDepartamento">Departamento (automático)</label><div class="input-ic"><input id="obraDepartamento" maxlength="80" placeholder="Se completa al marcar el mapa" readonly></div></div>
+              <div class="field"><label for="obraReferencia">Referencia adicional *</label><div class="input-ic"><input id="obraReferencia" required maxlength="255" placeholder="Ej. Portón principal, campamento, progresiva…"></div></div>
+              <div class="grid2">
+                <div class="field"><label for="obraLat">Latitud (automática)</label><div class="input-ic"><input id="obraLat" type="number" step="any" min="-90" max="90" readonly placeholder="Marca un punto en el mapa"></div></div>
+                <div class="field"><label for="obraLng">Longitud (automática)</label><div class="input-ic"><input id="obraLng" type="number" step="any" min="-180" max="180" readonly placeholder="Marca un punto en el mapa"></div></div>
+              </div>
+              <div class="map-tools">
+                <input id="obraBuscar" type="search" placeholder="Buscar calle, localidad o municipio de Bolivia…" aria-label="Buscar dirección">
+                <button class="btn-outline" type="button" id="btnBuscarMapa">BUSCAR</button>
+                <button class="btn-outline" type="button" id="btnMiUbicacion">USAR MI GPS</button>
+              </div>
+              <p class="muted map-hint">Marca el punto exacto de la obra en Bolivia. La calle, localidad, municipio y departamento se completarán automáticamente.</p>
+              <div id="obraMap" class="obra-map" role="application" aria-label="Mapa para seleccionar la ubicación de la obra"></div>
+              <div class="map-attribution">Mapa © OpenStreetMap · Interfaz Leaflet</div>
+              <div class="obra-actions">
+                <button class="btn-primary" type="submit" id="btnGuardarObra">GUARDAR OBRA</button>
+                <button class="btn-outline" type="button" id="btnLimpiarObra">LIMPIAR</button>
+              </div>
+              <p class="form-error" id="obraError" hidden></p>
+            </form>
+          </div>
+          <div class="card obra-list-card">
+            <div class="form-head"><div class="fh-l"><h3>Destinos registrados</h3></div><span class="badge" id="obrasCount">0</span></div>
+            <div id="obrasLista" class="obras-list"><div class="empty">Cargando destinos…</div></div>
+          </div>
+        </div>
+      </section>
+      <!-- ===== VISTA 3: REPORTES ===== -->
+      <section class="view" data-view="reportes" hidden>
+        <div class="rep-head">
+          <div>
+            <div class="kicker dotk"><span class="dot dot-p"></span> CONSOLA CENTRAL · TELEMETRÍA &amp; REGISTRO</div>
+            <h2 class="h-title upper">REPORTES Y ESTADÍSTICAS DE PRODUCCIÓN Y DESPACHO</h2>
+            <p class="muted">Auditoría de báscula continua, control de temperaturas críticas y conciliación de tonelaje entregado.</p>
+          </div>
+          <div class="seg" id="rangeSeg">
+            <button class="active" data-range="hoy">HOY</button>
+            <button data-range="semana">ESTA SEMANA</button>
+            <button data-range="mes">ESTE MES</button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div><h4>TOTAL VOLQUETAS DESPACHADAS</h4><div class="kpi-n"><b id="kTrips">0</b><span id="kTripsSub">viajes registrados</span></div></div><div class="kpi-ic"><svg class="ic"><use href="#i-truck"/></svg></div></div>
+          <div class="card kpi"><div><h4>TOTAL MEZCLA DESPACHADA</h4><div class="kpi-n"><b id="kVol">0</b><span>m³</span></div></div><div class="kpi-ic"><svg class="ic"><use href="#i-hourglass"/></svg></div></div>
+          <div class="card kpi kpi-cold"><div class="kpi-w"><div class="kpi-row"><h4>DESGLOSE CALIENTE VS. FRÍO</h4><div class="kpi-ic c"><svg class="ic"><use href="#i-thermo"/></svg></div></div>
+            <div class="split"><i id="splitHot" style="width:50%"></i><i id="splitCold" style="width:50%"></i></div>
+            <div class="split-leg"><span><s class="lp"></s><b id="lgHot">0%</b> Caliente <em id="lgHotV"></em></span><span><s class="lc"></s><b id="lgCold">0%</b> Frío <em id="lgColdV"></em></span></div></div></div>
+        </div>
+
+        <div class="card table-card">
+          <div class="tc-head">
+            <div>
+              <h3><svg class="ic"><use href="#i-file"/></svg> HISTORIAL DETALLADO DE DESPACHOS</h3>
+              <small class="muted">Mostrando transacciones validadas por pesaje continuo</small>
+            </div>
+            <div class="tc-tools">
+              <div class="search sm"><svg class="ic"><use href="#i-search"/></svg><input id="qRep" type="search" placeholder="Folio, placa, chofer u obra…"></div>
+              <select id="fEstado" class="sel-sm"><option value="">Todos los estados</option><option value="entregado">Entregado en obra</option><option value="transito">En tránsito</option></select>
+              <div class="dd" id="exportDD">
+                <button class="btn-outline" id="btnExport"><svg class="ic"><use href="#i-download"/></svg> EXPORTAR REPORTE <svg class="ic sm"><use href="#i-chevron"/></svg></button>
+                <div class="dd-menu" id="exportMenu" hidden>
+                  <button data-exp="pdf"><svg class="ic"><use href="#i-pdf"/></svg><span><b>PDF</b><small>Documento listo para archivar</small></span></button>
+                  <button data-exp="xlsx"><svg class="ic"><use href="#i-sheet"/></svg><span><b>Excel (.xlsx)</b><small>Hoja de datos + resumen</small></span></button>
+                  <button data-exp="csv"><svg class="ic"><use href="#i-csv"/></svg><span><b>CSV</b><small>Para importar a otros sistemas</small></span></button>
+                  <button data-exp="doc"><svg class="ic"><use href="#i-word"/></svg><span><b>Word (.doc)</b><small>Informe editable</small></span></button>
+                  <hr>
+                  <button data-exp="print"><svg class="ic"><use href="#i-printer"/></svg><span><b>Imprimir</b><small>Vista de impresión</small></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="tbl">
+              <thead><tr><th>Nº Folio / Ticket</th><th>Hora</th><th>Placa</th><th>Chofer</th><th>Mezcla</th><th class="r">Cantidad (m³)</th><th>Temp. salida</th><th>Obra de destino</th><th>Estado entrega</th></tr></thead>
+              <tbody id="repBody"></tbody>
+            </table>
+          </div>
+          <div class="tc-foot">
+            <small id="repCount" class="muted">—</small>
+            <div class="pager"><button id="pgPrev" class="btn-mini">Anterior</button><span id="pgInfo">Página 1 de 1</span><button id="pgNext" class="btn-mini">Siguiente</button></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer class="app-copyright" style="text-align:center;padding:12px 16px;color:#94a3b8;font-size:11px">
+  © <span id="copyrightYear">2026</span> INGEVIAL S.R.L. · Sistema Integrado de Básculas · Todos los derechos reservados Elvis GNF-2026.
+  <span style="display:block">Titularidad y condiciones de uso sujetas a validación institucional.</span>
+</footer>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><div id="modalBody"></div></div></div>
+<div id="printArea" aria-hidden="true"></div>
+<style id="pageStyle"></style>
+
+<script>document.getElementById("copyrightYear").textContent = new Date().getFullYear();</script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="js/api.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
