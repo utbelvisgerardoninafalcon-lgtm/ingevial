@@ -550,7 +550,7 @@ Para consultas, soporte técnico, reportes de errores o solicitudes de autorizac
 | Canal | Información |
 |---|---|
 | Responsable | `Elvis Gerardo Nina Falcon` |
-| Correo | `elvisgerardoninafalcon@gamil.com` |
+| Correo | `utb.elvisgerardoninafalcon@gamil.com` |
 | Teléfono / WhatsApp | `79514318` |
 | Repositorio | `https://github.com/utbelvisgerardoninafalcon-lgtm` |
 
